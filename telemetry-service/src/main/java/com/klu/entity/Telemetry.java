@@ -6,7 +6,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "telemetry")
 public class Telemetry {
-
+//hello
+	//New
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long telemetryId;

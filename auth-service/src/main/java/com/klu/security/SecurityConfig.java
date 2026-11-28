@@ -3,8 +3,10 @@ package com.klu.security;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -20,7 +22,6 @@ public class SecurityConfig {
 
     public SecurityConfig(
             JwtAuthenticationFilter jwtAuthenticationFilter) {
-
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
@@ -36,12 +37,22 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
 
+            .sessionManagement(session -> session
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+
             .authorizeHttpRequests(auth -> auth
 
-                // All authentication endpoints are public
+                // Public authentication endpoints
                 .requestMatchers("/api/auth/**").permitAll()
 
-                // Everything else requires JWT
+                // Admin-only endpoints
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
+                // Farmer-only endpoints
+                .requestMatchers("/api/farmer/**").hasRole("FARMER")
+
+                // All other endpoints require authentication
                 .anyRequest().authenticated()
             )
 

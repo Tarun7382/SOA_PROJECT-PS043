@@ -17,6 +17,12 @@ public class User {
     @Column(nullable = false, unique = true)
     private String phoneNumber;
 
+    @Column(unique = true)
+    private String email;
+
+    @Column
+    private boolean emailVerified = false;
+
     @Column(nullable = false)
     private String password;
 
@@ -56,6 +62,12 @@ public class User {
     public String getPassword() {
         return password;
     }
+
+    public String getEmail() { return email; }
+
+    public void setEmail(String email) { this.email = email; }
+    public boolean isEmailVerified() { return emailVerified; }
+    public void setEmailVerified(boolean emailVerified) { this.emailVerified = emailVerified; }
 
     public void setPassword(String password) {
         this.password = password;

@@ -40,15 +40,29 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = authHeader.substring(7);
 
         try {
-
             String phoneNumber =
                     jwtService.extractPhoneNumber(token);
+
+            String role =
+                    jwtService.extractRole(token);
+
+            if (role == null ||
+                    !(role.equals("ADMIN") || role.equals("FARMER"))) {
+                SecurityContextHolder.clearContext();
+                response.sendError(
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        "Invalid user role"
+                );
+                return;
+            }
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
                             phoneNumber,
                             null,
-                            List.of(new SimpleGrantedAuthority("ROLE_FARMER"))
+                            List.of(
+                                    new SimpleGrantedAuthority("ROLE_" + role)
+                            )
                     );
 
             SecurityContextHolder
@@ -56,8 +70,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     .setAuthentication(authentication);
 
         } catch (Exception e) {
-
             SecurityContextHolder.clearContext();
+
+            response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Invalid or expired JWT"
+            );
+            return;
         }
 
         filterChain.doFilter(request, response);

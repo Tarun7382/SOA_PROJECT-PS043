@@ -5,6 +5,7 @@ public class VerifyForgotPasswordOtpRequest {
     private String phoneNumber;
     private String code;
     private String challengeId;
+    private String email;
 
     public VerifyForgotPasswordOtpRequest() {
     }
@@ -32,4 +33,6 @@ public class VerifyForgotPasswordOtpRequest {
     public void setChallengeId(String challengeId) {
         this.challengeId = challengeId;
     }
+    public String getEmail() { return email != null ? email : phoneNumber; }
+    public void setEmail(String email) { this.email = email; }
 }

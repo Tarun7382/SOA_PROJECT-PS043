@@ -17,15 +17,14 @@ public class Field {
     private String crop;
 
     private Double area;
-
     private Double moistureThreshold;
-
     private Double targetMoisture;
 
+    @Column(name = "user_phone", nullable = false)
+    private String userPhone;
 
     public Field() {
     }
-
 
     public Long getFieldId() {
         return fieldId;
@@ -35,7 +34,6 @@ public class Field {
         this.fieldId = fieldId;
     }
 
-
     public String getFieldName() {
         return fieldName;
     }
@@ -43,7 +41,6 @@ public class Field {
     public void setFieldName(String fieldName) {
         this.fieldName = fieldName;
     }
-
 
     public String getCrop() {
         return crop;
@@ -53,7 +50,6 @@ public class Field {
         this.crop = crop;
     }
 
-
     public Double getArea() {
         return area;
     }
@@ -61,7 +57,6 @@ public class Field {
     public void setArea(Double area) {
         this.area = area;
     }
-
 
     public Double getMoistureThreshold() {
         return moistureThreshold;
@@ -71,12 +66,19 @@ public class Field {
         this.moistureThreshold = moistureThreshold;
     }
 
-
     public Double getTargetMoisture() {
         return targetMoisture;
     }
 
     public void setTargetMoisture(Double targetMoisture) {
         this.targetMoisture = targetMoisture;
+    }
+
+    public String getUserPhone() {
+        return userPhone;
+    }
+
+    public void setUserPhone(String userPhone) {
+        this.userPhone = userPhone;
     }
 }

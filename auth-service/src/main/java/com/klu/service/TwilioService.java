@@ -1,6 +1,7 @@
 package com.klu.service;
 
 import com.twilio.Twilio;
+import com.twilio.exception.ApiException;
 import com.twilio.rest.verify.v2.service.Verification;
 import com.twilio.rest.verify.v2.service.VerificationCheck;
 import org.springframework.beans.factory.annotation.Value;
@@ -70,21 +71,32 @@ public class TwilioService {
         return verification.getStatus();
     }
 
-    public String verifyOtp(
-            String phoneNumber,
-            String code) {
+    public String verifyOtp(String phoneNumber, String code) {
 
-        String normalizedNumber =
-                normalizePhoneNumber(phoneNumber);
+        String normalizedNumber = normalizePhoneNumber(phoneNumber);
 
-        VerificationCheck verificationCheck =
-                VerificationCheck.creator(
-                        verifyServiceSid
-                )
-                .setTo(normalizedNumber)
-                .setCode(code)
-                .create();
+        try {
+            VerificationCheck verificationCheck =
+                    VerificationCheck.creator(verifyServiceSid)
+                            .setTo(normalizedNumber)
+                            .setCode(code)
+                            .create();
 
-        return verificationCheck.getStatus();
+            System.out.println(
+                    "Twilio verification status: "
+                            + verificationCheck.getStatus()
+            );
+
+            return verificationCheck.getStatus();
+
+        } catch (ApiException e) {
+
+            System.err.println("Twilio error code: " + e.getCode());
+            System.err.println("Twilio error message: " + e.getMessage());
+
+            throw new RuntimeException(
+                    "OTP verification failed: " + e.getMessage(), e
+            );
+        }
     }
 }

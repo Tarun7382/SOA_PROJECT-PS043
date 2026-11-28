@@ -5,6 +5,7 @@ public class ResetPasswordRequest {
     private String phoneNumber;
     private String newPassword;
     private String challengeId;
+    private String resetToken;
 
     public ResetPasswordRequest() {
     }
@@ -32,4 +33,6 @@ public class ResetPasswordRequest {
     public void setChallengeId(String challengeId) {
         this.challengeId = challengeId;
     }
+    public String getResetToken() { return resetToken != null ? resetToken : challengeId; }
+    public void setResetToken(String resetToken) { this.resetToken = resetToken; }
 }

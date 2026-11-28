@@ -12,61 +12,52 @@ public class FieldService {
 
     private final FieldRepository repository;
 
-
     public FieldService(FieldRepository repository) {
         this.repository = repository;
     }
 
-
-    public List<Field> getAllFields() {
-
-        return repository.findAll();
-
+    // Get only the logged-in user's fields
+    public List<Field> getAllFields(String userPhone) {
+        return repository.findByUserPhone(userPhone);
     }
 
-
-    public Field getFieldById(Long id) {
-
-        return repository.findById(id)
-                .orElseThrow(
-                        () -> new RuntimeException("Field not found")
-                );
-
+    // Get one field only if it belongs to the user
+    public Field getFieldById(Long id, String userPhone) {
+        return repository.findByFieldIdAndUserPhone(id, userPhone)
+                .orElseThrow(() ->
+                        new RuntimeException("Field not found"));
     }
 
-
-    public Field createField(Field field) {
+    // Create a field for the logged-in user
+    public Field createField(Field field, String userPhone) {
+        field.setFieldId(null);
+        field.setUserPhone(userPhone);
 
         return repository.save(field);
-
     }
 
+    // Update only the user's own field
+    public Field updateField(
+            Long id,
+            Field updatedField,
+            String userPhone) {
 
-    public Field updateField(Long id, Field updatedField) {
-
-        Field field = getFieldById(id);
+        Field field = getFieldById(id, userPhone);
 
         field.setFieldName(updatedField.getFieldName());
-
         field.setCrop(updatedField.getCrop());
-
         field.setArea(updatedField.getArea());
-
         field.setMoistureThreshold(
-                updatedField.getMoistureThreshold()
-        );
-
+                updatedField.getMoistureThreshold());
         field.setTargetMoisture(
-                updatedField.getTargetMoisture()
-        );
+                updatedField.getTargetMoisture());
 
         return repository.save(field);
     }
 
-
-    public void deleteField(Long id) {
-
-        repository.deleteById(id);
-
+    // Delete only the user's own field
+    public void deleteField(Long id, String userPhone) {
+        Field field = getFieldById(id, userPhone);
+        repository.delete(field);
     }
 }

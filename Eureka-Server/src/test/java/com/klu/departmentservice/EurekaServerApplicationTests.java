@@ -1,4 +1,4 @@
-package com.klu;
+package com.klu.departmentservice;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -40,10 +41,7 @@ public class AuthController {
             );
 
         } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
+            return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
 
@@ -71,10 +69,7 @@ public class AuthController {
             );
 
         } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
+            return ResponseEntity.ok(Map.of("message", "If the account exists, a reset code was sent"));
         }
     }
 
@@ -98,10 +93,7 @@ public class AuthController {
             return ResponseEntity.ok(savedUser);
 
         } catch (RuntimeException e) {
-
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
+            return ResponseEntity.ok(Map.of("message", "If the account exists, a reset code was sent"));
         }
     }
 
@@ -146,21 +138,47 @@ public class AuthController {
         try {
 
             authService.sendForgotPasswordOtp(
-                    request.getPhoneNumber()
+                    request.getEmail()
             );
 
             return ResponseEntity.ok(
                     Map.of(
-                            "message", "OTP sent successfully"
+                            "message", "If the account exists, a reset code was sent"
                     )
             );
 
         } catch (RuntimeException e) {
 
-            return ResponseEntity
-                    .badRequest()
-                    .body(e.getMessage());
+            return ResponseEntity.ok(Map.of("message", "If the account exists, a reset code was sent"));
         }
+    }
+
+    @PostMapping("/forgot-password/resend-otp")
+    public ResponseEntity<?> resendForgotPasswordOtp(@RequestBody ForgotPasswordOtpRequest request) {
+        try {
+            authService.resendForgotPasswordOtp(request.getEmail());
+            return ResponseEntity.ok(Map.of("message", "If the account exists, a reset code was sent"));
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok(Map.of("message", "If the account is eligible, a reset code will be sent"));
+        }
+    }
+
+    @PostMapping("/email/send-verification")
+    public ResponseEntity<?> sendEmailVerification(@RequestBody EmailVerificationRequest request, Principal principal) {
+        if (principal == null) return ResponseEntity.status(401).body(Map.of("message", "Authentication required"));
+        try {
+            authService.sendEmailVerification(principal.getName(), request.getEmail());
+            return ResponseEntity.ok(Map.of("message", "Verification code sent"));
+        } catch (RuntimeException e) { return ResponseEntity.badRequest().body(Map.of("message", e.getMessage())); }
+    }
+
+    @PostMapping("/email/verify")
+    public ResponseEntity<?> verifyEmail(@RequestBody EmailVerificationRequest request, Principal principal) {
+        if (principal == null) return ResponseEntity.status(401).body(Map.of("message", "Authentication required"));
+        try {
+            authService.verifyAndAssociateEmail(principal.getName(), request.getCode());
+            return ResponseEntity.ok(Map.of("verified", true, "message", "Email verified and associated with account"));
+        } catch (RuntimeException e) { return ResponseEntity.badRequest().body(Map.of("message", e.getMessage())); }
     }
 
     // =========================================================
@@ -174,15 +192,13 @@ public class AuthController {
 
         try {
 
-            authService.verifyForgotPasswordOtp(
-                    request.getPhoneNumber(),
-                    request.getCode()
-            );
+            String resetToken = authService.verifyForgotPasswordOtp(request.getEmail(), request.getCode());
 
             return ResponseEntity.ok(
                     Map.of(
                             "verified", true,
-                            "message", "Mobile number verified"
+                            "message", "Email verified",
+                            "resetToken", resetToken
                     )
             );
 
@@ -206,7 +222,7 @@ public class AuthController {
         try {
 
             authService.resetPassword(
-                    request.getPhoneNumber(),
+                    request.getResetToken(),
                     request.getNewPassword()
             );
 

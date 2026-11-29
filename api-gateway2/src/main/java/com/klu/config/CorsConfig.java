@@ -10,7 +10,7 @@ import java.util.List;
 
 @Configuration
 public class CorsConfig {
-
+//
     @Bean
     public CorsWebFilter corsWebFilter() {
 
